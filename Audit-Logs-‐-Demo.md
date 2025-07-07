@@ -63,6 +63,16 @@ grep '"verb":"get"' | jq 'select(.objectRef.namespace=="default") | {
 oc adm policy add-cluster-role-to-user cluster-admin system:serviceaccount:default:default
 ```
 
+⚠️ Real-World Scenario
+
+This isn’t always a deliberate attack — it often happens because of:
+	•	Developer shortcuts: “It worked on my laptop” syndrome
+	•	SCC issues in OpenShift: When deploying a web server (e.g., httpd) that binds to privileged ports (like 80), it may fail due to SecurityContextConstraints
+	•	Temporary fixes: Admins or DevOps give cluster-admin to a pod’s SA to “just make it work” — and forget to remove it
+	•	CI/CD misconfigurations: Pipelines deploy jobs with elevated privileges as a workaround
+
+🎬 In this demo, imagine someone deploying a httpd container, it fails to bind port 80 due to SCC restrictions, and instead of fixing the Dockerfile, someone grants cluster-admin to the pod’s ServiceAccount.
+
 ### Show logs (role binding escalation)
 
 ```bash
