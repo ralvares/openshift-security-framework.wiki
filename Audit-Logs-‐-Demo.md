@@ -90,7 +90,7 @@ grep -E '"verb":"(create|patch|update)"' | jq '{
 
 ---
 
-## Step 3: From inside the pod, list nodes using kubectl
+## Step 3: From inside the pod, list nodes and secrets using kubectl
 
 Inside the pod:
 
@@ -113,6 +113,33 @@ jq '{
   subresource: .objectRef.subresource,
   uri: .requestURI,
   response_code: .responseStatus.code
+} | with_entries(select(.value != null))'
+```
+
+```bash
+kubectl get secrets \
+  --token=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token) \
+  --server=https://kubernetes.default.svc \
+  --insecure-skip-tls-verify
+```
+
+### 🔍 Show logs (secrets listing by a ServiceAccount)
+
+```bash
+grep '"resource":"secrets"' /var/log/kube-apiserver/audit.log | \
+grep '"verb":"list"' | \
+grep '"user":{"username":"system:serviceaccount:' | \
+grep -v '"user":{"username":"system:serviceaccount:openshift-' | \
+grep -v '"user":{"username":"system:serviceaccount:kube-system:' | \
+jq '{
+  timestamp: .requestReceivedTimestamp,
+  user: .user.username,
+  verb: .verb,
+  resource: .objectRef.resource,
+  uri: .requestURI,
+  response_code: .responseStatus.code,
+  decision: .annotations["authorization.k8s.io/decision"],
+  reason: .annotations["authorization.k8s.io/reason"]
 } | with_entries(select(.value != null))'
 ```
 
