@@ -117,7 +117,7 @@ jq '{
 ```
 
 ```bash
-kubectl get secrets \
+kubectl get secrets -A \
   --token=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token) \
   --server=https://kubernetes.default.svc \
   --insecure-skip-tls-verify
